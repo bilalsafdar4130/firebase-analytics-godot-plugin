@@ -121,6 +121,20 @@ var consent := {
 	"att_message": "This lets us show ads that are more relevant to you.",
 }
 
+## Sign in with Google (Android): the player's Google account, verified by a
+## server through the ID token it produces. See docs/google_sign_in.md.
+var google_sign_in := {
+	"enabled": false,
+	# The WEB OAuth client id ("….apps.googleusercontent.com") the ID token is
+	# issued to — the one your server checks the token's `aud` against. Empty
+	# means "read it from google-services.json", which lists it once Google is
+	# enabled as a sign-in provider in the Firebase console.
+	"web_client_id": "",
+	# Try a silent sign-in (accounts that already signed in to this game, no
+	# sheet) as soon as the SDK starts.
+	"sign_in_on_start": false,
+}
+
 ## Logical placement name -> placement dictionary. See [method get_ad_unit].
 var placements := {}
 
@@ -197,12 +211,13 @@ func _apply(file: ConfigFile) -> void:
 	_apply_section(file, "iap", iap)
 	_apply_section(file, "player", player)
 	_apply_section(file, "consent", consent)
+	_apply_section(file, "google_sign_in", google_sign_in)
 	for section in file.get_sections():
 		if section.begins_with("ads.placement."):
 			_apply_placement(file, section)
 		elif section.begins_with("iap.product."):
 			_apply_product(file, section)
-		elif not section in ["core", "analytics", "ads", "iap", "player", "consent"]:
+		elif not section in ["core", "analytics", "ads", "iap", "player", "consent", "google_sign_in"]:
 			warnings.append(
 				"[%s] is not a section this SDK reads; it was ignored" % section
 			)
@@ -399,6 +414,18 @@ func _validate() -> void:
 			+ "Play Games refuses to authenticate without the numeric project id in "
 			+ "the manifest, and reports it only in logcat."
 		)
+	var web_client := str(google_sign_in["web_client_id"]).strip_edges()
+	if not web_client.is_empty() and not web_client.ends_with(".apps.googleusercontent.com"):
+		errors.append(
+			"google_sign_in/web_client_id must be an OAuth client id ending in "
+			+ ".apps.googleusercontent.com (the WEB client, not the Android one)"
+		)
+	if bool(google_sign_in["enabled"]) and web_client.is_empty() and not bool(analytics["enabled"]):
+		warnings.append(
+			"google_sign_in is enabled with no web_client_id and analytics off, so no "
+			+ "google-services.json is read for one: sign-in will fail until it is set"
+		)
+
 	if not str(player["play_games_app_id"]).is_empty() \
 			and not str(player["play_games_app_id"]).is_valid_int():
 		errors.append(
@@ -502,6 +529,7 @@ func summary() -> Dictionary:
 		"play_games": player["play_games_enabled"],
 		"game_center": player["game_center_enabled"],
 		"consent": consent["enabled"],
+		"google_sign_in": google_sign_in["enabled"],
 		"errors": errors,
 		"warnings": warnings,
 	}

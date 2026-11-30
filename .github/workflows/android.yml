@@ -165,7 +165,7 @@ jobs:
         run: |
           set -euo pipefail
           for variant in debug release; do
-            for module in core firebase ads billing playgames consent; do
+            for module in core firebase ads billing playgames consent googlesignin; do
               aar="addons/mobile_services/bin/android/$variant/mobile-services-$module-$variant.aar"
               test -f "$aar" || { echo "::error::missing $aar"; exit 1; }
               echo "ok $aar ($(stat -c%s "$aar") bytes)"

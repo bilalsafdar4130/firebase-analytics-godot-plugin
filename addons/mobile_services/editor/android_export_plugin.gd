@@ -60,6 +60,12 @@ const DEPENDENCIES := {
 	"billing": "com.android.billingclient:billing:9.1.0",
 	"play_games": "com.google.android.gms:play-services-games-v2:20.1.2",
 	"ump": "com.google.android.ump:user-messaging-platform:3.1.0",
+	# Sign in with Google. Credential Manager itself, the Play services provider
+	# that actually talks to Google on devices before Android 14, and Google's
+	# ID-token option types. Keep in step with android/googlesignin.
+	"credentials": "androidx.credentials:credentials:1.3.0",
+	"credentials_play_services": "androidx.credentials:credentials-play-services-auth:1.3.0",
+	"googleid": "com.google.android.libraries.identity.googleid:googleid:1.1.1",
 }
 
 ## Firebase's own privacy switches, written into the manifest.
@@ -259,6 +265,10 @@ func _get_android_dependencies(
 		dependencies.append(DEPENDENCIES["play_games"])
 	if _modules.has("consent"):
 		dependencies.append(DEPENDENCIES["ump"])
+	if _modules.has("googlesignin"):
+		dependencies.append(DEPENDENCIES["credentials"])
+		dependencies.append(DEPENDENCIES["credentials_play_services"])
+		dependencies.append(DEPENDENCIES["googleid"])
 	for extra in _config.ads["extra_android_dependencies"]:
 		var coordinate := str(extra).strip_edges()
 		if not coordinate.is_empty():
@@ -428,10 +438,24 @@ func _write_generated_resources() -> void:
 	if _modules.has("playgames"):
 		values["ms_play_games_app_id"] = str(_config.player["play_games_app_id"])
 
-	if _modules.has("firebase"):
+	# Google Sign-In: a web client id written in mobile_services.cfg wins; the
+	# one in google-services.json (below) is the fallback, read by the native
+	# side under Google's own resource name.
+	var configured_client := str(_config.google_sign_in["web_client_id"]).strip_edges()
+	if _modules.has("googlesignin") and not configured_client.is_empty():
+		values["default_web_client_id"] = configured_client
+
+	if _modules.has("firebase") or _modules.has("googlesignin"):
 		var config_path := build_dir.path_join("google-services.json")
 		var config_text := FileAccess.get_file_as_string(config_path)
-		if config_text.is_empty():
+		if config_text.is_empty() and not _modules.has("firebase"):
+			if configured_client.is_empty():
+				push_error(
+					"[MobileServices] Google sign-in is enabled but there is no web client "
+					+ "id: set google_sign_in/web_client_id, or put google-services.json "
+					+ "in %s." % build_dir
+				)
+		elif config_text.is_empty():
 			push_error(
 				"[MobileServices] analytics are enabled but there is no "
 				+ "google-services.json in %s. " % build_dir
@@ -447,8 +471,24 @@ func _write_generated_resources() -> void:
 				if not str(result["error"]).is_empty():
 					push_error("[MobileServices] %s" % result["error"])
 				else:
-					values.merge(result["values"])
-					_client_config_text = client_config_text(result["values"])
+					var found: Dictionary = result["values"]
+					if not _modules.has("googlesignin"):
+						found.erase("default_web_client_id")
+					elif found.has("default_web_client_id") and values.has("default_web_client_id"):
+						# The configured id wins over the file's.
+						found.erase("default_web_client_id")
+					elif not found.has("default_web_client_id") and not values.has("default_web_client_id"):
+						push_error(
+							"[MobileServices] Google sign-in is enabled but google-services.json "
+							+ "has no OAuth web client (client_type 3). Enable Google as a "
+							+ "sign-in provider in Firebase, download google-services.json "
+							+ "again, or set google_sign_in/web_client_id."
+						)
+					if _modules.has("firebase"):
+						values.merge(found)
+						_client_config_text = client_config_text(found)
+					elif found.has("default_web_client_id"):
+						values["default_web_client_id"] = found["default_web_client_id"]
 
 	var target := build_dir.path_join(RESOURCE_FILE)
 	if values.is_empty():
@@ -553,7 +593,33 @@ static func firebase_resources(config: Dictionary, package_name: String) -> Dict
 	var database := str(project_info.get("firebase_url", ""))
 	if not database.is_empty():
 		values["firebase_database_url"] = database
+	var web_client := web_client_id(client)
+	if not web_client.is_empty():
+		values["default_web_client_id"] = web_client
 	return {"error": "", "values": values}
+
+
+## The project's OAuth WEB client id from one client block of
+## google-services.json, or "" when it has none.
+##
+## Google's own Gradle plugin writes this as `default_web_client_id`; Sign in
+## with Google needs it because the ID token is issued to a server. It is the
+## `oauth_client` entry with `client_type` 3. Firebase only lists one once a
+## web client exists, which enabling Google as a sign-in provider creates.
+static func web_client_id(client: Dictionary) -> String:
+	var candidates: Array = []
+	for entry in client.get("oauth_client", []):
+		candidates.append(entry)
+	var services: Dictionary = client.get("services", {})
+	var invite: Dictionary = services.get("appinvite_service", {})
+	for entry in invite.get("other_platform_oauth_client", []):
+		candidates.append(entry)
+	for entry in candidates:
+		if entry is Dictionary and int(entry.get("client_type", 0)) == 3:
+			var id := str(entry.get("client_id", "")).strip_edges()
+			if not id.is_empty():
+				return id
+	return ""
 
 
 ## Renders values as an Android string-resource file.

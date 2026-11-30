@@ -52,9 +52,9 @@ enum State {
 	FAILED,
 }
 
-const VERSION := "2.3.2"
+const VERSION := "2.4.0"
 
-## Where each service's native half lives. Six plugins rather than one, so a
+## Where each service's native half lives. Seven plugins rather than one, so a
 ## game that wants analytics and nothing else ships neither the ad SDK nor the
 ## billing library — see docs/architecture.md.
 const SINGLETONS := {
@@ -64,6 +64,7 @@ const SINGLETONS := {
 	"billing": "MobileServicesBilling",
 	"play_games": "MobileServicesPlayGames",
 	"consent": "MobileServicesConsent",
+	"google": "MobileServicesGoogleSignIn",
 }
 
 const SETTING_CONFIG_PATH := "mobile_services/config/path"
@@ -80,6 +81,8 @@ var iap: MSIap = null
 var player: MSPlayer = null
 var play_games: MSPlayGames = null
 var consent: MSConsent = null
+## Sign in with Google. See [MSGoogleSignIn] and docs/google_sign_in.md.
+var google: MSGoogleSignIn = null
 
 var _state: State = State.NOT_INITIALIZED
 var _services: Array[MSService] = []
@@ -163,6 +166,7 @@ func initialize(overrides: Dictionary = {}) -> void:
 		iap.purchase_completed.connect(_on_purchase_completed)
 		iap.purchase_failed.connect(_on_purchase_failed)
 	play_games.setup()
+	google.setup()
 
 	# Ads wait for consent. `_maybe_start_ads` runs now (for the common case
 	# where consent is not required, or was decided on a previous launch) and
@@ -287,6 +291,8 @@ func _build() -> void:
 	player = _add(MSPlayer.new(), "player", "core")
 	play_games = _add(MSPlayGames.new(), "play_games", "play_games")
 	consent = _add(MSConsent.new(), "consent", "consent")
+	google = _add(MSGoogleSignIn.new(), "google_sign_in", "google")
+	google.player = player
 
 	player.play_games = play_games
 	play_games.player = player

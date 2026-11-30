@@ -22,6 +22,7 @@ const TESTS := [
 	preload("res://tests/test_ad_id_permission.gd"),
 	preload("res://tests/test_native.gd"),
 	preload("res://tests/test_iap.gd"),
+	preload("res://tests/test_google_sign_in.gd"),
 ]
 
 

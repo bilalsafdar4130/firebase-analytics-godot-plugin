@@ -16,10 +16,11 @@ extends MSService
 ## platform's own id, but [method get_id] does NOT move: anything already keyed
 ## to it keeps working.
 ##
-## NOTHING PRIVATE IS COLLECTED. The anonymous id is generated locally and is
-## not derived from any hardware identifier. The SDK never asks for an email
-## address, an account name or an OAuth token, and there is no method here that
-## could return one. A server that needs to trust a sign-in should use
+## NOTHING PRIVATE IS COLLECTED HERE. The anonymous id is generated locally and
+## is not derived from any hardware identifier, and this class never asks for an
+## email address, an account name or an OAuth token. The one service that does
+## is [MSGoogleSignIn], which is off unless a game turns it on and only acts
+## when the player signs in. A server that needs to trust a sign-in should use
 ## [method request_server_side_access], which returns a one-time authorisation
 ## code for the SERVER to exchange with Google — the game never holds a token.
 
@@ -29,6 +30,9 @@ const CACHE_PATH := "user://mobile_services_player.cfg"
 const PROVIDER_ANONYMOUS := "anonymous"
 const PROVIDER_PLAY_GAMES := "play_games"
 const PROVIDER_GAME_CENTER := "game_center"
+## Sign in with Google ([MSGoogleSignIn]). The provider id is then the Google
+## account id (the ID token's `sub`).
+const PROVIDER_GOOGLE := "google"
 
 signal player_ready(player_id: String, provider: String)
 signal signed_in(provider_id: String, display_name: String)

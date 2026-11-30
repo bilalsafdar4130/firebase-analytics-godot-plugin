@@ -143,6 +143,14 @@ purchase.
 | `play_games_app_id` | `""` | The **numeric** project id from the Play Console. Play Games refuses to authenticate without it and says so only in logcat. |
 | `play_games_server_client_id` | `""` | The **WEB** OAuth client id, only if a server of yours verifies players. The client *secret* stays on the server. |
 
+## `[google_sign_in]`
+
+| Key | Default | |
+|---|---|---|
+| `enabled` | `false` | Sign in with Google (Android). See [`google_sign_in.md`](google_sign_in.md). |
+| `web_client_id` | `""` | The **WEB** OAuth client id the ID token is issued to. Empty reads it from `google-services.json` (needs Google enabled as a Firebase sign-in provider). |
+| `sign_in_on_start` | `false` | Try a silent sign-in when the SDK starts. |
+
 ## `[consent]`
 
 | Key | Default | |

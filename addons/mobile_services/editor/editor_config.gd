@@ -15,7 +15,7 @@ const SETTING_ENVIRONMENT := "mobile_services/config/environment"
 ## The addon's version, stated once. Read by both export plugins for the build
 ## log and by CI for release tagging. Must match `plugin.cfg` and
 ## `MobileServices.VERSION`; `tests/test_versions.gd` checks that it does.
-const VERSION := "2.3.2"
+const VERSION := "2.4.0"
 
 ## The ONE Godot version this SDK and every game using it are pinned to.
 ##
@@ -58,7 +58,10 @@ static func load_for_export(debug: bool) -> MSConfig:
 ## and nothing else ships `core` and `firebase`, and its APK contains no ad SDK,
 ## no billing library and no Play Games client — a couple of megabytes, a shorter
 ## permission list, and nothing to explain on a Data Safety form.
-static func required_modules(config: MSConfig) -> PackedStringArray:
+##
+## `platform` matters for one module: Google Sign-In has an Android half only,
+## so an iOS build does not look for a descriptor that does not exist.
+static func required_modules(config: MSConfig, platform: String = "android") -> PackedStringArray:
 	var modules := PackedStringArray(["core"])
 	if bool(config.analytics["enabled"]):
 		modules.append("firebase")
@@ -70,6 +73,8 @@ static func required_modules(config: MSConfig) -> PackedStringArray:
 		modules.append("playgames")
 	if bool(config.consent["enabled"]):
 		modules.append("consent")
+	if bool(config.google_sign_in["enabled"]) and platform == "android":
+		modules.append("googlesignin")
 	return modules
 
 

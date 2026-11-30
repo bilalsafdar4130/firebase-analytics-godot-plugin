@@ -42,6 +42,7 @@ when you press play on your PC.
 | **Purchases** | Google Play Billing and StoreKit. Consumables, non-consumables, subscriptions with offers, pending purchases, restore. Reduced to `has_entitlement("remove_ads")`. |
 | **Player identity** | One stable id from first launch, whether or not the player signs in. Play Games on Android, Game Center on iOS. |
 | **Achievements, leaderboards, cloud saves** | Play Games Services and Game Center, same API. |
+| **Sign in with Google** | The player's Google account and a Google-signed ID token for your server to verify — the account id to key online accounts, friends and matchmaking on. Android. |
 | **Consent** | Google UMP for the EEA/UK form, Apple's ATT prompt, and Consent Mode passed through to Firebase. |
 | **Diagnostics** | One dictionary that answers almost every "it does not work on my phone", with no ids, keys or tokens in it. |
 
@@ -132,6 +133,7 @@ five-minute one.
 | [Purchases](docs/iap.md) | Products, entitlements, subscriptions, server validation. |
 | [Player identity](docs/player_identity.md) | Ids, sign-in, and what is deliberately not collected. |
 | [Play Games & Game Center](docs/play_games.md) | Where the two platforms differ. |
+| [Sign in with Google](docs/google_sign_in.md) | Google accounts, ID tokens, verifying them on a server. |
 | [Privacy & consent](docs/privacy.md) | UMP, ATT, Consent Mode, Data Safety. |
 | [Security](docs/security.md) | What ships in an app and what must never. |
 | [iOS](docs/ios.md) | Building the iOS plugins, and their current status. |
@@ -154,7 +156,7 @@ whole SDK is built around.
 | | |
 |---|---|
 | GDScript SDK | Complete. Covered by headless tests in CI. |
-| Android native | Complete. All six modules built from source by CI on every push, both variants, against the engine's own library. |
+| Android native | Complete. All seven modules built from source by CI on every push, both variants, against the engine's own library. |
 | iOS native | **Preview.** Complete sources, not yet built in CI — building them needs macOS and Xcode, which this repository's CI does not have. Build and verify on a Mac before shipping. See [`docs/ios.md`](docs/ios.md). |
 
 ## Support

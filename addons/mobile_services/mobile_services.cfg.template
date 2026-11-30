@@ -174,3 +174,17 @@ att_prompt = true
 ; The sentence Apple shows in the tracking prompt. Apple rejects builds whose
 ; text does not say what the data is used for.
 att_message = "This lets us show ads that are more relevant to you."
+
+[google_sign_in]
+; Sign in with Google (Android, Credential Manager): the player's Google
+; account, proven to your server by a Google-signed ID token. See
+; docs/google_sign_in.md for the Firebase / Cloud console steps — the app's
+; SHA-1 fingerprints must be registered or every sign-in fails.
+enabled = false
+; The WEB OAuth client id ("....apps.googleusercontent.com"), not the Android
+; one. Leave empty to read it from google-services.json, which lists it once
+; Google is enabled as a sign-in provider in the Firebase console. Public: it
+; ships in every APK. The client SECRET never goes in a game.
+web_client_id = ""
+; Sign a returning player in silently (no sheet) when the SDK starts.
+sign_in_on_start = false

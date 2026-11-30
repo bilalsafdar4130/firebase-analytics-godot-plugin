@@ -37,7 +37,7 @@ native halves do as little as possible: call the SDK, report what happened.
 
 ## Four decisions worth explaining
 
-### 1. Six native modules, not one
+### 1. Seven native modules, not one
 
 Each service is its own AAR (and its own xcframework). The export plugin reads
 `mobile_services.cfg` and ships **only the modules the game enables**, with only
@@ -147,7 +147,7 @@ addons/mobile_services/
 │   ├── core/                          config, log, errors, native wrapper
 │   ├── services/                      one file per service
 │   └── compat/                        the 1.x API, forwarded
-├── android/                           six Gradle modules
+├── android/                           seven Gradle modules
 ├── ios/                               six Objective-C++ plugins + SConstruct
 ├── tools/                             build scripts
 └── bin/                               built binaries (generated, not committed)

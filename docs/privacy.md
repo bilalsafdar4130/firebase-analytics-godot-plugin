@@ -186,7 +186,9 @@ func _on_delete_my_data_pressed() -> void:
 ```
 
 Nothing sent afterwards can be joined to anything sent before. There is no
-account to close: this SDK never collects one.
+account to close: this SDK never collects one. (With Sign in with Google, call
+`MobileServices.google.sign_out()` too — and delete the account on your own
+server, which is where it lives.)
 
 ## What to put on a Play Data Safety form
 
@@ -199,6 +201,7 @@ Roughly:
 | `ads/enabled` | Advertising ID, app interactions |
 | `iap/enabled` | Purchase history |
 | `player/play_games_enabled` | A player id from Google (not an email address) |
+| `google_sign_in/enabled` | Email address, name, profile picture and the Google account id — for account management, once the player signs in |
 | nothing above | Nothing |
 
 The anonymous installation id this SDK generates is **not** derived from any

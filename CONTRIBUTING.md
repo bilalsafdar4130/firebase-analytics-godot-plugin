@@ -6,7 +6,7 @@
 addons/mobile_services/
 ├── editor/     export plugins — editor only, never exported
 ├── runtime/    the SDK a game talks to — pure GDScript
-├── android/    six Gradle modules
+├── android/    seven Gradle modules
 ├── ios/        six Objective-C++ plugins
 └── tools/      build scripts
 docs/  demo/  examples/  tests/
@@ -18,7 +18,7 @@ the headless tests have a project to import.
 ## Building
 
 ```bash
-addons/mobile_services/tools/build_android.sh both            # all six modules
+addons/mobile_services/tools/build_android.sh both            # all seven modules
 addons/mobile_services/tools/build_android.sh release core firebase
 addons/mobile_services/tools/build_ios.sh release             # macOS only
 ```
