@@ -146,7 +146,7 @@ player —, `entitlements_changed(entitlements)`.
 | | |
 |---|---|
 | `get_id() -> String` | Never empty, never changes for the life of an install, survives signing in and out. |
-| `get_provider() -> String` | `"anonymous"`, `"play_games"` or `"game_center"`. |
+| `get_provider() -> String` | `"anonymous"`, `"play_games"`, `"game_center"` or `"google"`. |
 | `get_provider_id() -> String` | The platform's own id, once signed in. |
 | `get_display_name() -> String` | Display only. |
 | `is_authenticated() -> bool` | |
@@ -183,6 +183,29 @@ Play Games Services on Android, Game Center on iOS, same names.
 `game_loaded(slot, data)`, `operation_failed(operation, error)`.
 
 See `docs/play_games.md` for where the platforms genuinely differ.
+
+---
+
+## MobileServices.google — `MSGoogleSignIn`
+
+Sign in with Google (Android). See [`google_sign_in.md`](google_sign_in.md).
+
+| | |
+|---|---|
+| `sign_in(nonce := "")` | The "Sign in with Google" sheet. From a button. |
+| `sign_in_silently(nonce := "")` | No UI; a returning player only. Also refreshes the token. |
+| `sign_out()` | The game forgets the account; the phone stays signed in. |
+| `is_signed_in() -> bool` | |
+| `get_account() -> Dictionary` | `id`, `email`, `email_verified`, `name`, `given_name`, `family_name`, `picture`, `id_token`, `expires_at`. |
+| `get_google_id() -> String` | The permanent account id (`sub`). |
+| `get_email()`, `get_display_name()`, `get_photo_url()` | Display only. |
+| `get_id_token() -> String` | For your server to verify. |
+| `has_fresh_token(margin := 60) -> bool` | |
+| `MSGoogleSignIn.decode_claims(token) -> Dictionary` | Unverified claims, static. |
+
+**Signals:** `signed_in(account)`, `sign_in_failed(error)` (`error.silent`),
+`signed_out`. A sign-in also sets `MobileServices.player`'s provider to
+`"google"`.
 
 ---
 

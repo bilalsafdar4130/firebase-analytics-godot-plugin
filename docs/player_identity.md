@@ -96,6 +96,16 @@ Cloud console, not the Android one).
 Android only. Game Center has no equivalent; use `GKLocalPlayer` identity
 verification from your server instead.
 
+## Sign in with Google
+
+`MobileServices.google` is the other way, and the one to use when a server needs
+the player's **Google account** rather than their Play Games profile: it gives a
+Google-signed ID token the server verifies with Google's public keys alone, no
+client secret. Its `sub` is the same in every game. See
+[`google_sign_in.md`](google_sign_in.md). A Google sign-in sets
+`get_provider()` to `"google"` and `get_provider_id()` to that account id; as
+always, `get_id()` does not move.
+
 ## Deleting it
 
 ```gdscript

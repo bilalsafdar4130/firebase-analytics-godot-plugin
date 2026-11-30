@@ -38,8 +38,13 @@ game never holds the credential.
 
 ## Identity, done safely
 
-The SDK never asks for an email address, an account name, or an OAuth token, and
-there is no method in it that could return one.
+Outside Sign in with Google, the SDK never asks for an email address, an account
+name, or an OAuth token. `MobileServices.google` is the one exception, it is off
+unless a game turns it on, and it acts only when the player signs in: it hands
+the game a Google-signed **ID token** for a server to verify (signature, `aud`,
+`iss`, `exp`) — see [`google_sign_in.md`](google_sign_in.md). An ID token
+proves identity to anyone holding it until it expires (about an hour): send it
+to your server over TLS once, and never log or store it.
 
 To let a server know who a player is:
 

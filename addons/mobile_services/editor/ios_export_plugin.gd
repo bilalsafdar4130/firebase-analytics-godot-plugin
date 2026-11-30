@@ -75,7 +75,7 @@ func _export_begin(
 	if not features.has("ios"):
 		return
 	_config = Editor.load_for_export(debug)
-	_modules = Editor.required_modules(_config)
+	_modules = Editor.required_modules(_config, "ios")
 
 	var blocking := Editor.blocking_problems(_config, "ios", debug)
 	if not blocking.is_empty():

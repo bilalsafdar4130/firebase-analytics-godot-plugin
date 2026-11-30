@@ -8,7 +8,7 @@
 #
 #   addons/mobile_services/tools/build_android.sh [debug|release|both] [modules…]
 #
-# With no module names it builds all six. Naming them builds only those, which is
+# With no module names it builds all seven. Naming them builds only those, which is
 # what a game with analytics alone wants:
 #
 #   build_android.sh release core firebase
@@ -27,7 +27,7 @@
 
 set -euo pipefail
 
-ALL_MODULES=(core firebase ads billing playgames consent)
+ALL_MODULES=(core firebase ads billing playgames consent googlesignin)
 
 VARIANT="${1:-release}"
 case "$VARIANT" in

@@ -1,6 +1,6 @@
 // The Android half of the `mobile_services` Godot addon.
 //
-// SIX MODULES, NOT ONE. Each produces its own AAR, and the export plugin ships
+// SEVEN MODULES, NOT ONE. Each produces its own AAR, and the export plugin ships
 // only the ones a game's mobile_services.cfg actually enables. A game with
 // analytics and nothing else therefore contains no ad SDK, no billing library
 // and no Play Games client — which is a couple of megabytes, a shorter
@@ -32,3 +32,4 @@ include(":ads")
 include(":billing")
 include(":playgames")
 include(":consent")
+include(":googlesignin")

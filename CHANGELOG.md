@@ -5,6 +5,20 @@ Semantic versioning: `MAJOR.MINOR.PATCH`. See
 
 ## Unreleased
 
+## 2.4.0
+
+### Added
+
+- **Sign in with Google** — `MobileServices.google` (`MSGoogleSignIn`), a new
+  `googlesignin` Android module on Credential Manager. Interactive and silent
+  sign-in, sign-out, and an account dictionary keyed on the permanent Google
+  account id (`sub`) with the Google-signed ID token for a server to verify.
+  New `[google_sign_in]` config section; the web client id defaults to the one
+  in `google-services.json` (written as `default_web_client_id`, as Google's
+  Gradle plugin does). `MSPlayer` gains the `"google"` provider. iOS has no
+  native half yet and answers `SERVICE_UNAVAILABLE`. See
+  `docs/google_sign_in.md`.
+
 ### Fixed
 
 - **An `ERROR:` line in every game's `--import` log.** Godot asks the Android
