@@ -5,6 +5,32 @@ Semantic versioning: `MAJOR.MINOR.PATCH`. See
 
 ## Unreleased
 
+## 2.5.0
+
+### Added
+
+- **Firebase Authentication** -- `MobileServices.auth` (`MSFirebaseAuth`), over
+  Firebase's Auth REST API from GDScript: no native module, nothing added to
+  the APK, works in the editor. Guest (anonymous) sign-in, sign-in with a
+  Google ID token from `MobileServices.google`, linking a guest to Google
+  (`CREDENTIAL_IN_USE` when that Google account already has another user --
+  never adopted silently), display name, sign-out and account deletion
+  (`REQUIRES_RECENT_LOGIN`). The session is kept encrypted on the device, so a
+  returning player is signed in at launch with no network; tokens refresh on
+  demand, and an account deleted elsewhere signs the device out
+  (`ACCOUNT_GONE`).
+- **Cloud Firestore** -- `MobileServices.firestore` (`MSFirestore`): read,
+  merge-write (leaf masks or explicit masks), delete, field transforms
+  (server time, increment, maximum, minimum, array union/remove), preconditions
+  and read-write transactions. Plain Dictionary payloads.
+- `MobileServices.start_accounts()`: starts Google sign-in, Auth and Firestore
+  without billing, ads or analytics, for games that keep those off at launch.
+- `[firebase_auth]` and `[firestore]` config sections; the Android export
+  writes `res://firebase_client.cfg` (project id, API key) whenever Auth is on.
+- `MSError`: `CREDENTIAL_IN_USE`, `REQUIRES_RECENT_LOGIN`, `ACCOUNT_GONE`,
+  `PERMISSION_DENIED`. `MSHttp`, an awaitable request with a test fake.
+- See `docs/firebase_auth_firestore.md`.
+
 ## 2.4.0
 
 ### Added
