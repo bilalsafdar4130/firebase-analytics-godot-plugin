@@ -52,7 +52,7 @@ enum State {
 	FAILED,
 }
 
-const VERSION := "2.4.0"
+const VERSION := "2.5.0"
 
 ## Where each service's native half lives. Seven plugins rather than one, so a
 ## game that wants analytics and nothing else ships neither the ad SDK nor the
@@ -83,11 +83,17 @@ var play_games: MSPlayGames = null
 var consent: MSConsent = null
 ## Sign in with Google. See [MSGoogleSignIn] and docs/google_sign_in.md.
 var google: MSGoogleSignIn = null
+## Firebase Authentication over REST. See [MSFirebaseAuth] and
+## docs/firebase_auth_firestore.md.
+var auth: MSFirebaseAuth = null
+## Cloud Firestore over REST, as the Firebase user. See [MSFirestore].
+var firestore: MSFirestore = null
 
 var _state: State = State.NOT_INITIALIZED
 var _services: Array[MSService] = []
 var _ads_started := false
 var _started_at_msec := 0
+var _accounts_started := false
 
 
 func _ready() -> void:
@@ -166,7 +172,7 @@ func initialize(overrides: Dictionary = {}) -> void:
 		iap.purchase_completed.connect(_on_purchase_completed)
 		iap.purchase_failed.connect(_on_purchase_failed)
 	play_games.setup()
-	google.setup()
+	start_accounts()
 
 	# Ads wait for consent. `_maybe_start_ads` runs now (for the common case
 	# where consent is not required, or was decided on a previous launch) and
@@ -203,6 +209,23 @@ func _announce(service: MSService) -> void:
 		service_failed.emit(service.service_name, error)
 
 
+## Starts ONLY the account services -- Sign in with Google, Firebase Auth and
+## Firestore -- without billing, ads or analytics. Safe to call at launch: it
+## sends nothing (a stored Firebase session is read from disk), so a game whose
+## other services wait for a screen (billing when the store opens) keeps that
+## rule. [method initialize] calls it too; calling both is fine.
+func start_accounts() -> void:
+	if _accounts_started:
+		return
+	_accounts_started = true
+	if config != null and not config.errors.is_empty():
+		log.warn("core", "account services not started: mobile_services.cfg has errors")
+		return
+	google.setup()
+	auth.setup()
+	firestore.setup()
+
+
 func is_initialized() -> bool:
 	return _state == State.INITIALIZED
 
@@ -231,6 +254,7 @@ func shutdown() -> void:
 	for service in _services:
 		service.teardown()
 	_ads_started = false
+	_accounts_started = false
 	_state = State.NOT_INITIALIZED
 	log.info("core", "shut down")
 
@@ -293,6 +317,9 @@ func _build() -> void:
 	consent = _add(MSConsent.new(), "consent", "consent")
 	google = _add(MSGoogleSignIn.new(), "google_sign_in", "google")
 	google.player = player
+	auth = _add(MSFirebaseAuth.new(), "firebase_auth", "core")
+	firestore = _add(MSFirestore.new(), "firestore", "core")
+	firestore.auth = auth
 
 	player.play_games = play_games
 	play_games.player = player

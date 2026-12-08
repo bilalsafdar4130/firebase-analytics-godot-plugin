@@ -134,6 +134,7 @@ five-minute one.
 | [Player identity](docs/player_identity.md) | Ids, sign-in, and what is deliberately not collected. |
 | [Play Games & Game Center](docs/play_games.md) | Where the two platforms differ. |
 | [Sign in with Google](docs/google_sign_in.md) | Google accounts, ID tokens, verifying them on a server. |
+| [Firebase Auth and Firestore](docs/firebase_auth_firestore.md) | Guest and Google accounts, linking, cloud saves, security rules. |
 | [Privacy & consent](docs/privacy.md) | UMP, ATT, Consent Mode, Data Safety. |
 | [Security](docs/security.md) | What ships in an app and what must never. |
 | [iOS](docs/ios.md) | Building the iOS plugins, and their current status. |

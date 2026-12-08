@@ -75,6 +75,22 @@ const UNSUPPORTED := "UNSUPPORTED"
 ## A rate limit — Remote Config fetches, mostly.
 const THROTTLED := "THROTTLED"
 
+## Firebase: the Google account is already linked to a DIFFERENT Firebase user.
+## The game must let the player choose whose progress to keep; never resolve it
+## silently. See docs/firebase_auth_firestore.md.
+const CREDENTIAL_IN_USE := "CREDENTIAL_IN_USE"
+
+## Firebase: deleting the account needs a fresh sign-in first. Sign in again
+## (Google) and retry.
+const REQUIRES_RECENT_LOGIN := "REQUIRES_RECENT_LOGIN"
+
+## Firebase: the account no longer exists or was disabled (deleted on another
+## phone, or by an admin). The local session has been cleared.
+const ACCOUNT_GONE := "ACCOUNT_GONE"
+
+## Firestore: the security rules refused the request.
+const PERMISSION_DENIED := "PERMISSION_DENIED"
+
 ## The provider failed in a way that does not map onto anything above. The
 ## provider's own code and text are in the failure's `native_code`/`message`.
 const UNKNOWN := "UNKNOWN"
@@ -111,7 +127,8 @@ static func make(
 static func is_recoverable(code: String) -> bool:
 	match code:
 		SERVICE_DISABLED, SERVICE_UNAVAILABLE, INVALID_CONFIGURATION, \
-		INVALID_ARGUMENT, UNSUPPORTED, ALREADY_OWNED, NOT_OWNED:
+		INVALID_ARGUMENT, UNSUPPORTED, ALREADY_OWNED, NOT_OWNED, \
+		CREDENTIAL_IN_USE, ACCOUNT_GONE, PERMISSION_DENIED:
 			return false
 		_:
 			return true

@@ -135,6 +135,36 @@ var google_sign_in := {
 	"sign_in_on_start": false,
 }
 
+## Firebase Authentication, spoken to over its REST API from GDScript: no
+## native module, nothing added to the APK, and it works in the editor. Who the
+## player is, as a Firebase uid that Firestore security rules can check. See
+## docs/firebase_auth_firestore.md.
+var firebase_auth := {
+	"enabled": false,
+	# Allow `sign_in_anonymously()` ("Play as guest"). The Anonymous provider
+	# must also be enabled in the Firebase console.
+	"anonymous": true,
+	# Editor and desktop runs only: the google-services.json to read the project
+	# id and API key from. An exported Android build reads them from
+	# res://firebase_client.cfg, which the export plugin generates.
+	"google_services_path": "",
+	# Which client block of that file to read; "" = the first one. The project id
+	# and API key are project-wide, so this rarely matters.
+	"android_package": "",
+	# Local Auth emulator ("127.0.0.1:9099") for tests. Never in a release.
+	"emulator_host": "",
+	"timeout_seconds": 15.0,
+}
+
+## Cloud Firestore over its REST API, authenticated as the Firebase user.
+var firestore := {
+	"enabled": false,
+	"database": "(default)",
+	# Local Firestore emulator ("127.0.0.1:8080") for tests. Never in a release.
+	"emulator_host": "",
+	"timeout_seconds": 15.0,
+}
+
 ## Logical placement name -> placement dictionary. See [method get_ad_unit].
 var placements := {}
 
@@ -212,12 +242,17 @@ func _apply(file: ConfigFile) -> void:
 	_apply_section(file, "player", player)
 	_apply_section(file, "consent", consent)
 	_apply_section(file, "google_sign_in", google_sign_in)
+	_apply_section(file, "firebase_auth", firebase_auth)
+	_apply_section(file, "firestore", firestore)
 	for section in file.get_sections():
 		if section.begins_with("ads.placement."):
 			_apply_placement(file, section)
 		elif section.begins_with("iap.product."):
 			_apply_product(file, section)
-		elif not section in ["core", "analytics", "ads", "iap", "player", "consent", "google_sign_in"]:
+		elif not section in [
+			"core", "analytics", "ads", "iap", "player", "consent", "google_sign_in",
+			"firebase_auth", "firestore",
+		]:
 			warnings.append(
 				"[%s] is not a section this SDK reads; it was ignored" % section
 			)
@@ -420,11 +455,27 @@ func _validate() -> void:
 			"google_sign_in/web_client_id must be an OAuth client id ending in "
 			+ ".apps.googleusercontent.com (the WEB client, not the Android one)"
 		)
-	if bool(google_sign_in["enabled"]) and web_client.is_empty() and not bool(analytics["enabled"]):
+	if bool(google_sign_in["enabled"]) and web_client.is_empty() \
+			and not bool(analytics["enabled"]) and not bool(firebase_auth["enabled"]):
 		warnings.append(
 			"google_sign_in is enabled with no web_client_id and analytics off, so no "
 			+ "google-services.json is read for one: sign-in will fail until it is set"
 		)
+
+	if bool(firestore["enabled"]) and not bool(firebase_auth["enabled"]):
+		errors.append(
+			"firestore/enabled needs firebase_auth/enabled: every Firestore request "
+			+ "is made as the signed-in Firebase user, and the security rules check it"
+		)
+	for section_name in ["firebase_auth", "firestore"]:
+		var section: Dictionary = get(section_name)
+		if float(section["timeout_seconds"]) <= 0.0:
+			errors.append("%s/timeout_seconds must be more than 0" % section_name)
+		if not str(section["emulator_host"]).is_empty() and environment == "production":
+			warnings.append(
+				"%s/emulator_host is set in a production build: " % section_name
+				+ "every request would go to a local emulator, not Firebase"
+			)
 
 	if not str(player["play_games_app_id"]).is_empty() \
 			and not str(player["play_games_app_id"]).is_valid_int():
@@ -530,6 +581,8 @@ func summary() -> Dictionary:
 		"game_center": player["game_center_enabled"],
 		"consent": consent["enabled"],
 		"google_sign_in": google_sign_in["enabled"],
+		"firebase_auth": firebase_auth["enabled"],
+		"firestore": firestore["enabled"],
 		"errors": errors,
 		"warnings": warnings,
 	}

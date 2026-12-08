@@ -188,3 +188,28 @@ enabled = false
 web_client_id = ""
 ; Sign a returning player in silently (no sheet) when the SDK starts.
 sign_in_on_start = false
+
+[firebase_auth]
+; Firebase Authentication over its REST API: guest (anonymous) accounts,
+; Google accounts (with [google_sign_in]) and linking a guest to Google. No
+; native module, nothing added to the APK. See docs/firebase_auth_firestore.md.
+enabled = false
+; Allow "Play as guest". Enable the Anonymous provider in the Firebase console too.
+anonymous = true
+; Editor and desktop only: where to read the project id and API key. Exported
+; Android builds read them from res://firebase_client.cfg, generated from
+; android/build/google-services.json at export.
+google_services_path = ""
+android_package = ""
+; Tests only: a local Auth emulator, e.g. "127.0.0.1:9099".
+emulator_host = ""
+timeout_seconds = 15.0
+
+[firestore]
+; Cloud Firestore over REST, as the signed-in Firebase user. For saved data
+; (profiles, progress, settings), written at checkpoints; not for match sync.
+enabled = false
+database = "(default)"
+; Tests only: a local Firestore emulator, e.g. "127.0.0.1:8080".
+emulator_host = ""
+timeout_seconds = 15.0
