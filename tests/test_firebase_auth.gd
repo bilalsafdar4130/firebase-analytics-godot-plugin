@@ -53,7 +53,7 @@ static func make_auth(fake: Callable, extra := {}) -> MSFirebaseAuth:
 	var auth := MSFirebaseAuth.new()
 	auth.config = MSConfig.from_dictionary({"firebase_auth": section})
 	auth.log = MSLog.new()
-	auth.log.set_level_name("error")
+	auth.log.level = MSLog.Level.NONE  # failures here are on purpose; CI fails on any ERROR line
 	auth.service_name = "firebase_auth"
 	auth.project = MSFirebaseProject.new()
 	auth.project.project_id = "demo-project"
