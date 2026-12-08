@@ -445,10 +445,19 @@ func _write_generated_resources() -> void:
 	if _modules.has("googlesignin") and not configured_client.is_empty():
 		values["default_web_client_id"] = configured_client
 
-	if _modules.has("firebase") or _modules.has("googlesignin"):
+	# Firebase Auth / Firestore run over REST from GDScript and need no native
+	# module, only the project id and API key: firebase_client.cfg below.
+	var rest_needed := bool(_config.firebase_auth["enabled"]) or bool(_config.firestore["enabled"])
+	if _modules.has("firebase") or _modules.has("googlesignin") or rest_needed:
 		var config_path := build_dir.path_join("google-services.json")
 		var config_text := FileAccess.get_file_as_string(config_path)
-		if config_text.is_empty() and not _modules.has("firebase"):
+		if config_text.is_empty() and rest_needed:
+			push_error(
+				"[MobileServices] firebase_auth is enabled but there is no "
+				+ "google-services.json in %s. " % build_dir
+				+ "Sign-in and cloud saves cannot reach Firebase without it."
+			)
+		elif config_text.is_empty() and not _modules.has("firebase"):
 			if configured_client.is_empty():
 				push_error(
 					"[MobileServices] Google sign-in is enabled but there is no web client "
@@ -486,6 +495,8 @@ func _write_generated_resources() -> void:
 						)
 					if _modules.has("firebase"):
 						values.merge(found)
+						_client_config_text = client_config_text(found)
+					elif rest_needed:
 						_client_config_text = client_config_text(found)
 					elif found.has("default_web_client_id"):
 						values["default_web_client_id"] = found["default_web_client_id"]
