@@ -122,6 +122,9 @@ func _reads_through_the_transport() -> MSTestCase:
 	var last: Array = seen[seen.size() - 1]
 	test.check(str(last[0]).begins_with("https://firestore.googleapis.com/v1/projects/demo-project/databases/(default)/documents/games/g/users/u9"), "the document URL")
 	test.contains(last[1], "Authorization: Bearer ", "sent with the Firebase ID token")
+	var found := MSFirestore.read_batch_get([{"found": {"name": "x", "fields": {"n": {"integerValue": "4"}}, "updateTime": "t"}, "readTime": "r"}])
+	test.equals(found.get("data"), {"n": 4}, "a transactional read that found the document")
+	test.equals(MSFirestore.read_batch_get([{"missing": "x", "readTime": "r"}]).get("exists"), false, "a transactional read of a missing document")
 	var missing: Dictionary = await store.get_document("games/g/users/missing")
 	test.equals(missing.get("ok"), true, "a missing document is ok")
 	test.equals(missing.get("exists"), false, "and does not exist")

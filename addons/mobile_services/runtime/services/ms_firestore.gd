@@ -74,8 +74,9 @@ func setup() -> void:
 ## Reads one document. `{"ok": true, "exists": bool, "data": Dictionary,
 ## "update_time": String}`; a missing document is `exists = false`, not an error.
 func get_document(path: String, transaction: String = "") -> Dictionary:
-	var suffix := ("?transaction=" + transaction.uri_encode()) if not transaction.is_empty() else ""
-	var reply := await _request(HTTPClient.METHOD_GET, "/documents/" + _encode_path(path) + suffix, "")
+	if not transaction.is_empty():
+		return await _get_in_transaction(path, transaction)
+	var reply := await _request(HTTPClient.METHOD_GET, "/documents/" + _encode_path(path), "")
 	if not reply["ok"]:
 		if int(reply.get("status", 0)) == 404 and not bool(reply.get("network", false)):
 			return {"ok": true, "exists": false, "data": {}, "update_time": ""}
@@ -87,6 +88,38 @@ func get_document(path: String, transaction: String = "") -> Dictionary:
 		"data": decode_fields(doc.get("fields", {})),
 		"update_time": str(doc.get("updateTime", "")),
 	}
+
+
+## A read inside a transaction goes through batchGet, which answers a missing
+## document as `missing` rather than an error. (A GET with ?transaction= is
+## also valid REST, but the Firestore emulator never answers it, and the tests
+## run against the emulator.)
+func _get_in_transaction(path: String, transaction: String) -> Dictionary:
+	var name := "%s/%s" % [document_root(), path.trim_prefix("/")]
+	var reply := await _request(
+		HTTPClient.METHOD_POST, "/documents:batchGet",
+		JSON.stringify({"documents": [name], "transaction": transaction})
+	)
+	if not reply["ok"]:
+		return _failed(record(translate(reply, service_name)))
+	return read_batch_get(reply["list"])
+
+
+## The first result of a batchGet answer, in [method get_document]'s shape.
+static func read_batch_get(results: Array) -> Dictionary:
+	for item in results:
+		if not (item is Dictionary):
+			continue
+		if item.has("found"):
+			var doc: Dictionary = item["found"]
+			return {
+				"ok": true, "exists": true,
+				"data": decode_fields(doc.get("fields", {})),
+				"update_time": str(doc.get("updateTime", "")),
+			}
+		if item.has("missing"):
+			return {"ok": true, "exists": false, "data": {}, "update_time": ""}
+	return _failed(MSError.make(MSError.UNKNOWN, "batchGet answered with no document", "firestore"))
 
 
 ## Applies writes atomically: all of them, or none. See [method write_to_rest]
